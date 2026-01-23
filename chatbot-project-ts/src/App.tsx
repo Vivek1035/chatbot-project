@@ -1,35 +1,75 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useState, useEffect } from 'react';
+import { Chatbot } from 'supersimpledev';
+import { ChatMessages } from './components/ChatMessages';
+import { ChatInput } from './components/ChatInput';
 import './App.css'
+import RobotImage from '../src/assets/robot.png'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [chatMessages, setChatMessages] =
+    useState(JSON.parse(localStorage.getItem('messages')!) || [{
+      message: 'hello chatbot',
+      sender: 'user',
+      id: 'id1',
+      time: 1736127288920
+    }, {
+      message: 'Hello! How can I help you?',
+      sender: 'robot',
+      id: 'id2',
+      time: 1736127291230
+    }, {
+      message: 'can you get me todays date?',
+      sender: 'user',
+      id: 'id3',
+      time: 1736127385356
+    }, {
+      message: 'Today is September 27',
+      sender: 'robot',
+      id: 'id4',
+      time: 1736127385500
+    }], []);
+
+  // const [chatMessages, setChatMessages] = array;
+  // const chatMessages = array[0];
+  // const setChatMessages = array[1];
+
+  useEffect(() => {
+    Chatbot.addResponses({
+      'bye': 'Bye. Have a great day!',
+      'kaisi hai': 'Main Ekdum bindass re baba',
+      'give me a unique id': function () {
+        return `Sure! Here is your Unique ID: ${crypto.randomUUID()}`;
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('messages', JSON.stringify(chatMessages));
+  }, [chatMessages]);
+
+  const title = `${chatMessages.length} Messages`;
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+      <title>{title}</title>
+      <link rel="icon" type="image/svg+xml" href={RobotImage} />
+
+      <div className="app-container">
+        {chatMessages.length === 0 && (
+          <p className="welcome-message">
+            Welcome to the Chatbot Project! Send a message using the textbox below.
+          </p>
+        )}
+        <ChatMessages
+          chatMessages={chatMessages}
+        />
+        <ChatInput
+          chatMessages={chatMessages}
+          setChatMessages={setChatMessages}
+        ></ChatInput>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
     </>
-  )
+  );
 }
 
 export default App

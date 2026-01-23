@@ -4,12 +4,23 @@ import dayjs from 'dayjs';
 import SpinnerImage from '../assets/loading-spinner.gif'
 import './ChatInput.css';
 
-export function ChatInput({chatMessages, setChatMessages}) {
+type ChatMessages = {
+  message: React.ReactNode;
+  sender: string;
+  id: string;
+}[];
+
+type ChatInputProps = {
+  chatMessages: ChatMessages;
+  setChatMessages: (chatMessages: ChatMessages) => void;
+};
+
+export function ChatInput({chatMessages, setChatMessages}: ChatInputProps) {
     const [inputText, setInputText] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
 
-    function saveInputText() {
+    function saveInputText(event: React.ChangeEvent<HTMLInputElement>) {
       setInputText(event.target.value);
     }
 
@@ -17,7 +28,7 @@ export function ChatInput({chatMessages, setChatMessages}) {
         if (isLoading || inputText === '') {
           return;
         }
-        setIsLoading('');
+        setIsLoading(true);
 
         setInputText('');
 
@@ -59,7 +70,7 @@ export function ChatInput({chatMessages, setChatMessages}) {
       setChatMessages([]);
     }
 
-    function enterKey(event) {
+    function enterKey(event: React.KeyboardEvent<HTMLInputElement>) {
       if (event.key === 'Enter') {
         sendMessage();
       } else if (event.key === 'Escape') {
@@ -71,7 +82,7 @@ export function ChatInput({chatMessages, setChatMessages}) {
       <div className="chat-input-container">
           <input 
             placeholder="Send a message to chatbot" 
-            size="30" 
+            size={30} 
             onChange={saveInputText}
             onKeyDown={enterKey}
             value={inputText}
